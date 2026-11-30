@@ -21,7 +21,7 @@ shared variables (SMTP_* are shared with Sprachflow/Semantik) or other projects.
 | `getblitz-redis-apps` | bvdwvlttxc0rvt3eartno5ie | GetBlitz-only Redis; stop first, then delete |
 | `getblitz-postgres-apps` | pjieqqosqag6oavjx70ztuux | **only after step 1**; its backup schedule goes with it — decide separately whether to keep the S3 copies until the retention period ends |
 
-## 3. Notice apps (no longer serving traffic)
+## 3. Notice apps — DELETED 2026-11-30
 Since 2026-11-30 the notice is served by the Cloudflare Worker
 `getblitz-shutdown-notice` (source `shutdown/notice/worker.js`, routes in the
 getblitz.io zone for the apex, www, app. and docs.). The Worker routes take
