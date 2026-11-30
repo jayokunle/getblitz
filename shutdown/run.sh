@@ -12,7 +12,7 @@
 #                     stored credentials/config/webhook secrets
 #   3 delete-keys     delete all API keys and merchant webhooks
 #   4 purge           delete all orgs except KEEP_ORG_SLUGS + their non-member users
-#   5 notice          move getblitz.io, www, app. to the static notice app; docs. via Pages
+#   5 notice          (historical) superseded 2026-11-30 by the Cloudflare Worker in shutdown/notice
 #   6 stop            stop the GetBlitz app and website in Coolify (no deletes)
 #
 # Usage:

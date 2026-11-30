@@ -1,0 +1,19 @@
+// Deploy: npx wrangler deploy --config shutdown/notice/wrangler.jsonc
+// (or the "Deploy shutdown notice to Cloudflare" GitHub workflow).
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "getblitz-shutdown-notice",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // All four hostnames are proxied DNS records in the getblitz.io zone, so
+  // routes intercept them without touching DNS. app.getblitz.io is covered
+  // by the *.getblitz.io wildcard record.
+  "routes": [
+    { "pattern": "getblitz.io/*", "zone_name": "getblitz.io" },
+    { "pattern": "www.getblitz.io/*", "zone_name": "getblitz.io" },
+    { "pattern": "app.getblitz.io/*", "zone_name": "getblitz.io" },
+    { "pattern": "docs.getblitz.io/*", "zone_name": "getblitz.io" },
+  ],
+}

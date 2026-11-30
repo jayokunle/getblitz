@@ -101,3 +101,11 @@ Planned SHUTDOWN_AT: Thu 2026-11-19 12:00 CET (must be ≥48h after the notice e
 - 17:59 UTC step 6: getblitz-io-apps and Website STOPPED (exited), descriptions marked "delete on or after 2026-12-03". getblitz-postgres-apps + getblitz-redis-apps left running (retention). Shared servers/proxies/team variables untouched.
 - 18:00 UTC public check: getblitz.io, www, app. (all page paths incl. /sign-in, /pay/*, /en/impressum) → 410 + notice; /api/*, /socket.io/* → 410 JSON service_discontinued; headers noindex + no-store, no cookies.
 - Runner scheduled task deleted. Migration note: GetBlitz already runs on coolify-apps (the "rehearsal clone" app WAS production) — nothing left to migrate; remove GetBlitz from any migration plan kept outside Coolify.
+
+## Move to Cloudflare — 2026-11-30
+
+- Notice now served by Cloudflare Worker `getblitz-shutdown-notice` (shutdown/notice/worker.js + wrangler.jsonc), same behaviour as nginx.conf: page paths → 410 + notice; /api/*, /socket.io/* → 410 JSON service_discontinued; noindex + no-store, no cookies. Verified locally with `wrangler dev`.
+- Worker routes added in zone getblitz.io: getblitz.io/*, www.getblitz.io/*, app.getblitz.io/*, docs.getblitz.io/*. No DNS records changed (all four were already proxied; app. via the *.getblitz.io wildcard).
+- First live invocations: 2 requests, 0 errors. Public check from the agent session not possible (egress proxy blocks getblitz.io and workers.dev); operator to confirm in a browser.
+- GitHub Pages workflow (deploy-docs.yml) replaced by deploy-notice.yml (wrangler deploy; needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID secrets, skips without them).
+- Coolify notice apps now unused → can be deleted (see DELETE-AFTER-14-DAYS.md §3). Rollback: delete the four Worker routes; traffic falls back to the Coolify notice apps / Pages while they still exist.
