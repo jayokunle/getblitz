@@ -38,9 +38,10 @@ Once everything in sections 2 and 3 is gone, delete the (empty) GetBlitz project
 - Mailjet: rotate the API key that was exposed in the agent transcript, update the team variable.
 - GitHub Pages: turn off Pages for the repo (Settings → Pages) and remove the
   docs.getblitz.io custom domain there; the Worker now serves docs.getblitz.io.
-- Cloudflare DNS: DONE 2026-11-30 for getblitz.io and www (now 192.0.2.1). The records
-  point at the old Coolify IPs. They must stay proxied (orange cloud) for the
-  Worker routes to apply; they can be repointed to `192.0.2.1` (proxied) once
-  Coolify is gone. Leave `local.*` tunnels, MX and TXT records alone.
+- Cloudflare DNS: DONE 2026-11-30. getblitz.io and www now point at the
+  placeholder `192.0.2.1`. Keep them proxied (orange cloud) or the Worker routes
+  stop applying. `*.getblitz.io` is a Cloudflare Tunnel CNAME (changed outside
+  this shutdown); app.getblitz.io stays on the Worker via its route. Leave
+  `local.*` tunnels, MX and TXT records alone.
 - If you let getblitz.io lapse: delete the Worker `getblitz-shutdown-notice` and its routes.
 - Domain getblitz.io: renewal decision (keep ≥ 12 months to avoid domain takeover of old widget/API URLs is recommended).
