@@ -60,3 +60,5 @@ dist/
 .cloudflared
 
 tmp
+# wrangler
+.wrangler

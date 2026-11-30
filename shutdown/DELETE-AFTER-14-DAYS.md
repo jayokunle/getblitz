@@ -21,15 +21,26 @@ shared variables (SMTP_* are shared with Sprachflow/Semantik) or other projects.
 | `getblitz-redis-apps` | bvdwvlttxc0rvt3eartno5ie | GetBlitz-only Redis; stop first, then delete |
 | `getblitz-postgres-apps` | pjieqqosqag6oavjx70ztuux | **only after step 1**; its backup schedule goes with it — decide separately whether to keep the S3 copies until the retention period ends |
 
-## 3. Keep while the domains are kept
-| Resource | UUID | Serves |
+## 3. Notice apps (no longer serving traffic)
+Since 2026-11-30 the notice is served by the Cloudflare Worker
+`getblitz-shutdown-notice` (source `shutdown/notice/worker.js`, routes in the
+getblitz.io zone for the apex, www, app. and docs.). The Worker routes take
+precedence over the origin, so these can be deleted now (any time, no date gate):
+| Resource | UUID | Served before |
 |---|---|---|
 | `getblitz-shutdown-notice-app` | 30pk0mvzdchbrzni2euhepa7 | app.getblitz.io |
 | `getblitz-shutdown-notice-website` | z8c8hnfaynca1qdmgrfopkcz | getblitz.io, www |
-If you let getblitz.io lapse: delete both, then the (empty) GetBlitz project.
+Once everything in sections 2 and 3 is gone, delete the (empty) GetBlitz project.
 
 ## 4. Outside Coolify (manual)
 - GitHub Packages: delete `ghcr.io/jayokunle/getblitz-io` images.
 - Qonto: revoke the GetBlitz app connection and delete its webhook (own account).
 - Mailjet: rotate the API key that was exposed in the agent transcript, update the team variable.
+- GitHub Pages: turn off Pages for the repo (Settings → Pages) and remove the
+  docs.getblitz.io custom domain there; the Worker now serves docs.getblitz.io.
+- Cloudflare DNS: the origin records for getblitz.io, www and *.getblitz.io still
+  point at the old Coolify IPs. They must stay proxied (orange cloud) for the
+  Worker routes to apply; they can be repointed to `192.0.2.1` (proxied) once
+  Coolify is gone. Leave `local.*` tunnels, MX and TXT records alone.
+- If you let getblitz.io lapse: delete the Worker `getblitz-shutdown-notice` and its routes.
 - Domain getblitz.io: renewal decision (keep ≥ 12 months to avoid domain takeover of old widget/API URLs is recommended).

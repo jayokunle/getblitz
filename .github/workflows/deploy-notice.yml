@@ -1,0 +1,45 @@
+# Deploys the shutdown notice Worker (shutdown/notice) to Cloudflare. It serves
+# getblitz.io, www.getblitz.io, app.getblitz.io and docs.getblitz.io through
+# Worker routes in the getblitz.io zone. Replaces the GitHub Pages docs notice
+# and the Coolify nginx notice apps.
+#
+# Repository secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit, Workers
+# Routes: Edit on getblitz.io) and CLOUDFLARE_ACCOUNT_ID. Without them the
+# deploy step is skipped.
+name: Deploy shutdown notice to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "shutdown/notice/**"
+      - ".github/workflows/deploy-notice.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-notice
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Worker
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Deploy
+        if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
+        working-directory: shutdown/notice
+        run: npx --yes wrangler@4 deploy
+
+      - name: Skipped (no Cloudflare secrets)
+        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
+        run: echo "::warning::CLOUDFLARE_API_TOKEN is not set; deploy skipped."
